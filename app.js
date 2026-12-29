@@ -131,12 +131,15 @@ function answer(fresh) {
   panel(); const shown = Stage.show(shot(key), {at: [.5, .6], up: fresh});
   if (fresh) nap(1900).then(() => me === token && write(cv, text, who, {ms: 2400})).then(ok => { if (ok && !sprayed) Sound.ting(5, .8) }); else write(cv, text, who, {ms: 0});
   /* خانواده: مام، اسپلش و اسپریِ همین عطر از بالا می‌آیند؛ روی هر کدام بزند، اسم و کاربردش می‌آید */
-  const h1 = $('.name h1'), best = $('.best'), more = $('.more-of'), first0 = [h1.innerHTML, best.innerHTML], tag = $('.more-of span').textContent; let wait = 0;
+  const h1 = $('.name h1'), best = $('.best'), more = $('.more-of'), first0 = [h1.innerHTML, best.innerHTML], tag = $('.more-of span').textContent; let wait = 0, chosen = '', round = 0;
   const say = d => { const own = !d || d === 'edp'; h1.innerHTML = own ? first0[0] : KIND[d].fa; best.innerHTML = own ? first0[1] : `${s.fa}، ${KIND[d].size}. ${KIND[d].use}`;
     $$('.kin button').forEach(b => b.setAttribute('aria-pressed', b.dataset.d === d)); Stage.panel($('.panel').offsetTop + 4, !calm) };
-  const choose = d => { clearTimeout(wait); say(d); Stage.pick(d); Sound.ting(Object.keys(SHORT).indexOf(d), .7) };
+  const choose = d => { clearTimeout(wait); chosen = d; say(d); Stage.pick(d); Sound.ting(Object.keys(SHORT).indexOf(d), .7) };
+  // دکمه ممکن است زودتر از عکس عطر یا وقت قطعی خط زده شود: صبر کن تا عکس برسد، اگر برگه نیامد دوباره بگیر
+  const bring = async () => { const my = ++round, still = () => me === token && my === round && sc.classList.contains('fam'); chosen = ''; sc.classList.add('wait'); await shown;
+    for (let i = 0; i < 6 && still(); i++) try { await Stage.family(kinds.filter(d => d !== 'edp')); if (!still()) return; sc.classList.remove('wait'); clearTimeout(wait); wait = setTimeout(() => still() && Stage.pick(chosen || rest[0]), calm || chosen ? 0 : 1900 + rest.length * 220); return } catch { await nap(900 + i * 900, 900) } };
   family = on => { clearTimeout(wait); hush(); sc.classList.toggle('fam', on); more.setAttribute('aria-expanded', on); more.setAttribute('aria-label', on ? 'فقط عطر' : tag);
-    if (on) { Stage.pick(null); Stage.family(kinds.filter(d => d !== 'edp')).catch(() => {}); say(rest[0]); wait = setTimeout(() => me === token && Stage.pick(rest[0]), calm ? 0 : 1900 + rest.length * 220) } else { Stage.pick(null); Stage.family(null); say(null) } };
+    if (on) { Stage.pick(null); bring(); say(rest[0]) } else { round++; sc.classList.remove('wait'); Stage.pick(null); Stage.family(null); say(null) } };
   more.addEventListener('click', () => { const on = !sc.classList.contains('fam'); Sound.ting(on ? 1 : 0, .7); if (!on && history.state?.fam && !window.claude) return history.back(); now = {...now, fam: on || undefined}; if (on) try { history.pushState(now, '') } catch {} family(on) });
   $('.kin').addEventListener('click', e => { const b = e.target.closest('button'); if (b) choose(b.dataset.d) });
   /* بو: روی شیشه که بزند، بوی اول و وسط و آخر در مه نوشته می‌شود */
