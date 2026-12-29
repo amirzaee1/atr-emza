@@ -198,7 +198,7 @@ const Stage = (() => {
     if (!list) { if (fam && !fam.t1) { if (gl) fam.t1 = performance.now(); else { fam = null; plain(now.name) } wake() } return }
     if (!now || !bottle(now.name)) return; if (!gl) { fam = {list}; return } const n = now.name, id = seq, i = new Image();
     if (fam) { if (fam.t1) Object.assign(fam, {t0: performance.now(), t1: 0, hit: {}}); return wake() }
-    const [b] = await Promise.all([blob(src(n.replace('-edp-', '-khan-'))), shut()]); mistT = 0; i.src = URL.createObjectURL(b); await i.decode(); if (id !== seq || !gl) return;
+    const [b] = await Promise.all([blob(src(n.replace('-edp-', '-khan-'))), shut()]); mistT = 0; i.src = URL.createObjectURL(b); await i.decode(); if (id !== seq || !gl) return; if (fam) return family(list); // هم‌زمان دو بار خواسته شد: از نو نیفتند
     if (pss) alone(); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); put(texS, 5, i); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); URL.revokeObjectURL(i.src);
     rise = yaw = spin = 0; fam = {list, t0: performance.now(), t1: 0, lit: {}, hit: {}}; wake();
   }

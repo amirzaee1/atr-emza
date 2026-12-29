@@ -2,7 +2,7 @@
 /* عطر تو امضای توست: عطرها، محصول‌ها، سؤال‌ها و امتیازدهی.
    همه‌ی ویژگی‌ها از صفحه‌ی خود محصول در نفیس‌لایف است (۸ دی ۱۴۰۵، «شناسنامه عطرها.md»). چیزی که نفیس ننوشته، این‌جا هم نباشد.
    id: شماره‌ی عطر ۱۰۰ میل؛ بی id یعنی عطر ندارد و فقط پیشنهاد کوچک پایین صفحه است.
-   buy: فقط موجودها. محصولی تمام شد؟ از buy بردار؛ عطری موجود شد؟ edp را اضافه کن.
+   buy: فقط موجودها. عطر، مام، اسپلش و اسپریِ هر عطر همیشه نشان داده می‌شود (حرف امیر): محصولی تمام شد؟ از buy به out ببر تا «فعلاً ناموجوده» بگیرد؛ عطری موجود شد؟ edp را به buy اضافه کن. استیک فقط وقتی موجود است می‌آید.
    for: w خانم، m آقا، u هر دو | warm: ۱ گرم، ۰ معتدل، ۱- خنک | sweet: ۱ شیرین، ۱- تلخ | fam: خانواده‌ی بو [وزن، نت‌هایی که همان بو را می‌دهند]
    sea فصل و sit موقعیت و me شخصیتی که نفیس برایش نوشته، با کلید جواب‌های Q؛ kind، place، soul، mean همان‌ها با نوشته‌ی خود نفیس */
 const S = {
@@ -11,7 +11,7 @@ const S = {
   rojan:  {fa:'روژان', id:22068, for:'w', warm:1, sweet:-1, fam:{flower:[2.5,'یاس'], wood:[2.2,'چوب سدر']}, notes:['مشک، یاس','چوب سدر، هل','کهربا، ادویه‌های گرم'], kind:'گرم و تلخ',
     sea:['autumn','winter'], sit:['night'], place:'مراسم رسمی', me:['sure','seen'], soul:'قوی، پرابهت و بااعتمادبه‌نفس', mean:'طلوع و نور', buy:{edp:22068, splash:22370, spray:22124, cream:22136, stick:22148}},
   lara:   {fa:'لارا', id:22069, for:'w', warm:0, sweet:1, fam:{flower:[3,'گل صدتومانی و رز ترکی'], candy:[2,'تمشک و لیچی']}, notes:['تمشک، لیچی','گل صدتومانی، رز ترکی','پچولی'], kind:'معتدل و شیرین',
-    sea:['spring','summer'], sit:['day','date'], place:'هر روز و لحظه‌های عاشقانه', me:['kind'], soul:'لطیف و رمانتیک', mean:'لطافت و زنانگی', buy:{cream:22137}},
+    sea:['spring','summer'], sit:['day','date'], place:'هر روز و لحظه‌های عاشقانه', me:['kind'], soul:'لطیف و رمانتیک', mean:'لطافت و زنانگی', buy:{cream:22137}, out:{splash:22371, spray:22125}},
   jina:   {fa:'ژینا', id:22066, for:'w', warm:-1, sweet:1, fam:{flower:[3,'یاس مصری'], fresh:[2.4,'گلابی']}, notes:['گلابی','یاس مصری','پچولی، مشک'], kind:'خنک و شیرین',
     sea:['spring','summer'], sit:['day'], place:'هر روز', me:['laugh'], soul:'شاداب و پرانرژی', mean:'زندگی و شادابی', buy:{splash:22368, spray:22122, cream:22134}},
   hiro:   {fa:'هیرو', id:22067, for:'w', warm:-1, sweet:1, fam:{fresh:[3,'پرتقال سیسیلی'], candy:[1,'میوه']}, notes:['مرکبات مدیترانه‌ای، پرتقال سیسیلی','ترکیبات میوه‌ای','مشک سفید'], kind:'خنک و شیرین',
@@ -25,9 +25,9 @@ const S = {
   morgan: {fa:'مورگان', id:22061, for:'u', warm:-1, sweet:1, fam:{fresh:[2,'سیب سبز و انجیر'], wood:[2,'چوب شناور']}, notes:['سیب سبز، انجیر','ریحان','چوب شناور'], kind:'خنک و شیرین',
     sea:['summer'], sit:['out'], place:'لحظه‌های آرام و ساده', me:['calm','pure'], soul:'لطیف و دوستدار طبیعت', mean:'موج و دریا', buy:{splash:22373, spray:22117, cream:22129}},
   hira:   {fa:'هیرا', id:22060, for:'m', warm:1, sweet:1, fam:{wood:[2,'چوب‌های گران‌بها'], fresh:[1,'پرتقال خونی'], flower:[1,'شکوفه‌ی پرتقال']}, notes:['پرتقال خونی، فلفل سیاه، اسطوخودوس','شکوفه‌ی پرتقال، چوب‌های گران‌بها','کهربا، خزه، مشک'], kind:'گرم و شیرین',
-    sea:['autumn','winter'], sit:['night','date'], place:'شب رسمی، مجلس ویژه و قرار عاشقانه', me:['sure','seen'], soul:'قدرتمند، با اعتمادبه‌نفس بالا', mean:'فراخی و گستردگی', buy:{spray:22116, cream:22128}},
+    sea:['autumn','winter'], sit:['night','date'], place:'شب رسمی، مجلس ویژه و قرار عاشقانه', me:['sure','seen'], soul:'قدرتمند، با اعتمادبه‌نفس بالا', mean:'فراخی و گستردگی', buy:{spray:22116, cream:22128}, out:{splash:22364}},
   barad:  {fa:'باراد', id:22059, for:'m', warm:1, sweet:1, fam:{flower:[2.5,'رز و اسطوخودوس'], wood:[2.4,'چوب و سرو']}, notes:['اسطوخودوس، برگاموت','رز، سرو','چوب‌های گران‌بها، مشک'], kind:'گرم و شیرین، سنگین',
-    sea:['autumn','winter'], sit:['night'], place:'شب رسمی و رویدادهای خاص', me:['sure'], soul:'قوی، استوار و باوقار', mean:'استحکام و جوان‌مردی', buy:{spray:22115, cream:22127}},
+    sea:['autumn','winter'], sit:['night'], place:'شب رسمی و رویدادهای خاص', me:['sure'], soul:'قوی، استوار و باوقار', mean:'استحکام و جوان‌مردی', buy:{spray:22115, cream:22127}, out:{splash:22363}},
   damon:  {fa:'دامون', id:22058, for:'m', warm:-1, sweet:-1, fam:{fresh:[3,'برگاموت و گریپ‌فروت']}, notes:['برگاموت، گریپ‌فروت','زنجبیل','امبروکسان'], kind:'خنک و تلخ',
     sea:['summer'], sit:['day','out'], place:'روزهای گرم، هر روز', me:['free'], soul:'ماجراجو و آزاداندیش', mean:'آزادی و زندگی در لحظه', buy:{splash:22362, spray:22114, cream:22126}},
   // بی‌عطر: فقط اسپلش، اسپری یا مام
@@ -71,7 +71,7 @@ function match(who, ans, keys = BOTTLES) {
     return [k, p];
   }).sort((a, b) => b[1] - a[1]);
 }
-const shelf = key => Object.keys(KIND).filter(k => S[key].buy[k]); // عطر همیشه اول
+const shelf = key => Object.keys(KIND).filter(k => S[key].buy[k]), line = key => Object.keys(KIND).filter(k => k === 'edp' && S[key].id || S[key].buy[k] || S[key].out?.[k]); // shelf: موجودها، line: هر چه نشان می‌دهیم؛ عطر همیشه اول
 // فقط دلیلی که نفیس خودش نوشته و با جواب آدم جور است
 function reasons(key, ans) {
   const s = S[key], [, season, smell, enter, when, word] = ans.map((a, i) => Q[i].a[a]), f = s.fam[smell.fam], me = [[ans[3], enter], [ans[5], word]].filter(([a]) => s.me.includes(a)).map(([, o]) => `«${o.t}»`), out = [];
@@ -81,4 +81,4 @@ function reasons(key, ans) {
   if (s.sea.includes(ans[1])) out.push(`گفتی «${season.t}»؛ فصل ${s.fa} هم ${s.sea.map(k => Q[1].a[k].t).join(' و ')}ه.`);
   return out.length ? out : [`بین عطرهای لاو تایم، ${s.fa} به جواب‌هات نزدیک‌تره.`];
 }
-if (typeof module !== 'undefined') module.exports = {S, KIND, Q, BOTTLES, match, shelf, reasons, fits};
+if (typeof module !== 'undefined') module.exports = {S, KIND, Q, BOTTLES, match, shelf, line, reasons, fits};

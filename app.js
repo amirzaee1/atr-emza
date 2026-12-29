@@ -110,19 +110,19 @@ function sign() {
 const SHORT = {edp: 'عطر', cream: 'مام', stick: 'استیک', splash: 'اسپلش', spray: 'اسپری'};
 const FOR = {w: 'زنانه', m: 'مردانه', u: 'زنانه و مردانه'}, DAY = '۸ دی ۱۴۰۵';
 function answer(fresh) {
-  const {who, ans, pick, name} = now, me = token, order = match(who, ans), first = order[0][0], key = pick || first, s = S[key], w = world(), kinds = shelf(key), has = !!s.buy.edp, shot = (k, d = 'edp') => `${k}-${d}-${w}`, text = now.latin || en(key), k0 = kinds[0], rest = Object.keys(SHORT).filter(d => d !== 'edp' && s.buy[d]);
+  const {who, ans, pick, name} = now, me = token, order = match(who, ans), first = order[0][0], key = pick || first, s = S[key], w = world(), kinds = shelf(key), has = !!s.buy.edp, shot = (k, d = 'edp') => `${k}-${d}-${w}`, text = now.latin || en(key), k0 = kinds[0], all = line(key), rest = Object.keys(SHORT).filter(d => d !== 'edp' && all.includes(d)), set = all.filter(d => d !== 'edp'), GONE = 'فعلاً ناموجوده.';
   const next = order.find(o => o[0] !== key && (has || S[o[0]].buy.edp)), other = pick ? first : next[0], t = S[other], also = match(who, ans, Object.keys(S).filter(k => !S[k].id))[0][0], extra = shelf(also);
   const facts = [['نوع رایحه', s.kind], ['نت آغازین', s.notes[0]], ['نت میانی', s.notes[1]], ['نت پایانی', s.notes[2]], ['برای', {w: 'خانم‌ها', m: 'آقایون', u: 'خانم‌ها و آقایون'}[s.for]], ['شخصیت', s.soul], ['فصل', s.sea.map(k => Q[1].a[k].t).join('، ')], ['موقعیت', s.place], ['معنی اسم', s.mean], ['حجم', 'ادوپرفیوم، ۱۰۰ میل']];
-  const item = (k, d) => `<li><i data-bg="${shot(k, d)}"></i><span><b>${KIND[d].fa} ${S[k].fa}، ${KIND[d].size}</b>${KIND[d].use}</span></li>`;
+  const item = (k, d) => `<li><i data-bg="${shot(k, d)}"></i><span><b>${KIND[d].fa} ${S[k].fa}، ${KIND[d].size}</b>${S[k].buy[d] ? '' : GONE + ' '}${KIND[d].use}</span></li>`;
   app.innerHTML = `<section class="scene answer"><p class="kicker in">${pick ? 'امضای دوم تو' : name ? `${safe(name)}، این امضای توست` : 'این امضای توست'}</p>
     <div class="air" aria-hidden="true">${['اولش', 'وسطش', 'آخرش'].map((t, i) => `<p style="--n:${i}"><small>${t}</small>${s.notes[i].replace(/، /g, '<br>')}</p>`).join('')}</div>
     <div class="panel"><div class="ink"><canvas class="pen" aria-hidden="true"></canvas><div class="kin" style="max-width:${(rest.length + 1) * 84}px" role="group" aria-label="محصول‌های ${s.fa}">${['edp', ...rest].map(d => `<button type="button" data-d="${d}" aria-pressed="false">${SHORT[d]}</button>`).join('')}</div></div>
-    <div class="name in" style="--i:22"><h1>عطر ${s.fa}</h1><button type="button" class="more-of" aria-expanded="false"><span>${rest.includes('splash') ? 'مام و اسپلشش' : rest.includes('spray') ? 'مام و اسپری‌ش' : 'مام کرمی'}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><p class="best in" style="--i:24">${FOR[s.for]}، ${s.kind}${has ? '' : `<br><span>عطرش ناموجوده؛ ${KIND[k0].fa} ${s.fa} هست.</span>`}</p>
+    <div class="name in" style="--i:22"><h1>عطر ${s.fa}</h1><button type="button" class="more-of" aria-expanded="false"><span>مام و اسپلشش</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><p class="best in" style="--i:24">${FOR[s.for]}، ${s.kind}${has ? '' : `<br><span>عطرش ناموجوده؛ ${KIND[k0].fa} ${s.fa} هست.</span>`}</p>
     <div class="foot in" style="--i:26"><button type="button" class="main send">عکس امضات رو بفرست</button><button type="button" class="down" aria-label="شناسنامه‌ی عطر"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button></div></div></section>
   <section class="more" id="why"><p class="say">نفیس ${s.fa} رو برای آدم‌های <b>${s.soul}</b> ساخته.</p>
     <h2>چرا این به تو خورد؟</h2>${reasons(key, ans).map(r => `<p class="why">${r}</p>`).join('')}
     <h2>شناسنامه‌ی عطر ${s.fa}</h2><dl class="notes">${facts.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><p class="src">همه از صفحه‌ی خود عطر ${s.fa} توی نفیس‌لایف، ${DAY}.</p>
-    <h2>${has ? `همه‌ی محصول‌های ${s.fa}` : `محصول‌های موجود ${s.fa}`}</h2><ul class="set">${kinds.map(k => item(key, k)).join('')}</ul>
+    <h2>همه‌ی محصول‌های ${s.fa}</h2><ul class="set">${all.map(k => item(key, k)).join('')}</ul>
     <button type="button" class="two" style="--y:${Math.max(0, Math.round(SHAPE[other].top * 761 - 56))}px" data-bg="${shot(other)}"><span>${pick ? 'برگرد به امضای اولت' : has ? 'امضای دومت' : 'نزدیک‌ترین عطر موجود به تو'}</span><b>عطر ${t.fa}</b><span>${t.kind}؛ ${t.soul}</span></button>
     <h2>اگه اسپلش و اسپری دوست داری</h2><ul class="set">${item(also, extra[0])}</ul>
     <div class="acts"><button type="button" class="main send">عکس امضات رو بفرست</button><button type="button" class="quiet" id="again">دوباره امتحان کن</button></div>
@@ -131,25 +131,29 @@ function answer(fresh) {
   panel(); const shown = Stage.show(shot(key), {at: [.5, .6], up: fresh});
   if (fresh) nap(1900).then(() => me === token && write(cv, text, who, {ms: 2400})).then(ok => { if (ok && !sprayed) Sound.ting(5, .8) }); else write(cv, text, who, {ms: 0});
   /* خانواده: مام، اسپلش و اسپریِ همین عطر از بالا می‌آیند؛ روی هر کدام بزند، اسم و کاربردش می‌آید */
-  const h1 = $('.name h1'), best = $('.best'), more = $('.more-of'), first0 = [h1.innerHTML, best.innerHTML], tag = $('.more-of span').textContent; let wait = 0, chosen = '', round = 0;
-  const say = d => { const own = !d || d === 'edp'; h1.innerHTML = own ? first0[0] : KIND[d].fa; best.innerHTML = own ? first0[1] : `${s.fa}، ${KIND[d].size}. ${KIND[d].use}`;
+  const h1 = $('.name h1'), best = $('.best'), more = $('.more-of'), first0 = [h1.innerHTML, best.innerHTML], tag = $('.more-of span').textContent; let wait = 0, chosen = '', round = 0, quiet = false; // quiet: همه روی آب‌اند و امضا هم پیداست، هنوز روی هیچ کدام نزده
+  const say = d => { const own = !d || d === 'edp'; h1.innerHTML = own ? first0[0] : KIND[d].fa; best.innerHTML = own ? first0[1] : `${s.fa}، ${KIND[d].size}. ${s.buy[d] ? KIND[d].use : GONE}`;
     $$('.kin button').forEach(b => b.setAttribute('aria-pressed', b.dataset.d === d)); Stage.panel($('.panel').offsetTop + 4, !calm) };
   const choose = d => { clearTimeout(wait); chosen = d; say(d); Stage.pick(d); Sound.ting(Object.keys(SHORT).indexOf(d), .7) };
   // دکمه ممکن است زودتر از عکس عطر یا وقت قطعی خط زده شود: صبر کن تا عکس برسد، اگر برگه نیامد دوباره بگیر
   const bring = async () => { const my = ++round, still = () => me === token && my === round && sc.classList.contains('fam'); chosen = ''; sc.classList.add('wait'); await shown;
-    for (let i = 0; i < 6 && still(); i++) try { await Stage.family(kinds.filter(d => d !== 'edp')); if (!still()) return; sc.classList.remove('wait'); clearTimeout(wait); wait = setTimeout(() => still() && Stage.pick(chosen || rest[0]), calm || chosen ? 0 : 1900 + rest.length * 220); return } catch { await nap(900 + i * 900, 900) } };
-  family = on => { clearTimeout(wait); hush(); sc.classList.toggle('fam', on); more.setAttribute('aria-expanded', on); more.setAttribute('aria-label', on ? 'فقط عطر' : tag);
-    if (on) { Stage.pick(null); bring(); say(rest[0]) } else { round++; sc.classList.remove('wait'); Stage.pick(null); Stage.family(null); say(null) } };
+    for (let i = 0; i < 6 && still(); i++) try { const here = quiet; await Stage.family(set); quiet = true; if (!still()) return; sc.classList.remove('wait'); clearTimeout(wait); wait = setTimeout(() => still() && Stage.pick(chosen || rest[0]), calm || chosen || here ? 0 : 1900 + rest.length * 220); return } catch { await nap(900 + i * 900, 900) } };
+  family = on => { clearTimeout(wait); hush(); sc.classList.toggle('fam', on); more.setAttribute('aria-expanded', on); more.setAttribute('aria-label', on ? 'برگشت به امضا' : tag);
+    if (on) { Stage.pick(null); bring(); say(rest[0]) } else { round++; sc.classList.remove('wait'); Stage.pick(null); say(null); if (!quiet) gather(0) } };
+  // آخر تست، بعد از «پیس»، عطر و مام و اسپلش و اسپری خودشان کنار هم روی آب می‌نشینند و می‌مانند
+  const gather = async ms => { await nap(ms); if (!Stage.gl) return; while (me === token && (Stage.lid || soon || air.classList.contains('on'))) await nap(250, 250);
+    for (let i = 0; i < 6 && me === token && !quiet && !now.fam; i++) try { await Stage.family(set); if (me !== token) return; quiet = true; tip.classList.add('swap'); await nap(420); if (me === token) { tip.textContent = 'روی هر کدوم بزن'; tip.classList.remove('swap') } } catch { await nap(900 + i * 900, 900) } };
+  const show1 = d => { now = {...now, fam: true}; try { history.pushState(now, '') } catch {} family(true); choose(d) };
   more.addEventListener('click', () => { const on = !sc.classList.contains('fam'); Sound.ting(on ? 1 : 0, .7); if (!on && history.state?.fam && !window.claude) return history.back(); now = {...now, fam: on || undefined}; if (on) try { history.pushState(now, '') } catch {} family(on) });
   $('.kin').addEventListener('click', e => { const b = e.target.closest('button'); if (b) choose(b.dataset.d) });
   /* بو: روی شیشه که بزند، بوی اول و وسط و آخر در مه نوشته می‌شود */
   const air = $('.air'), tip = $('.kicker'); let calmDown = 0, tried = false, soon = false; const hush = () => { clearTimeout(calmDown); air.classList.remove('on'); Stage.breath(false) };
   const smell = () => { if (air.classList.contains('on')) return hush(); if (soon) return; if (Stage.spray(() => { soon = false; if (me === token && !now.fam) { Sound.pis(); rising() } })) { soon = tried = true; setTimeout(() => soon = false, 1500) } else if (!Stage.lid) { if (!tried) Sound.ting(2, .8); rising() } };
   const rising = () => { if (!Stage.breath(true)) return; tried = true; air.style.top = ($('.panel').offsetTop + 58) / 2 + 'px'; void air.offsetWidth; air.classList.add('on'); calmDown = setTimeout(hush, 7600) };
-  if (!calm && Stage.gl) nap(fresh ? 7000 : 3200).then(async () => { if (me !== token || tried || now.fam) return; tip.classList.add('swap'); await nap(420); if (me === token) { tip.textContent = 'روی شیشه بزن، بوش بلند می‌شه'; tip.classList.remove('swap') } });
+  if (!calm && Stage.gl) nap(fresh ? 7000 : 3200).then(async () => { if (me !== token || tried || now.fam || quiet) return; tip.classList.add('swap'); await nap(420); if (me === token && !quiet) { tip.textContent = 'روی شیشه بزن، بوش بلند می‌شه'; tip.classList.remove('swap') } });
   // یک ثانیه بعد از این که شیشه ایستاد، خودش یک بار می‌زند
-  if (fresh && !calm) shown.then(async () => { for (let i = 0; i < 10 && !sprayed; i++) { await nap(i ? 400 : 3000); if (me !== token || tried || now.fam || scrollY > 60) return; sprayed = Stage.spray(() => me === token && Sound.pis()) } });
-  const poke = (x, y) => { const d = Stage.hit(x, y); if (!d) return; if (now.fam) choose(d); else smell() };
+  shown.then(async () => { if (fresh && !calm) for (let i = 0; i < 10 && !sprayed; i++) { await nap(i ? 400 : 3000); if (me !== token || tried || now.fam || scrollY > 60) break; sprayed = Stage.spray(() => me === token && Sound.pis()) } gather(fresh ? 700 : 500) });
+  const poke = (x, y) => { const d = Stage.hit(x, y); if (!d) return; if (now.fam) choose(d); else if (!quiet) smell(); else if (d !== 'edp') show1(d); else { quiet = false; Stage.family(null); (async () => { for (let i = 0; i < 40 && Stage.kin; i++) await nap(50, 50); if (me !== token || now.fam) return; smell(); gather(1700) })() } };
   // شیشه زیر انگشت می‌چرخد؛ رها که شد آرام برمی‌گردد
   let from = null, turning = false; const drop = () => { if (turning) Stage.turn(null); from = null; turning = false; sc.classList.remove('held') };
   sc.addEventListener('pointerdown', e => { if (e.target.closest('button,a')) return; from = [e.clientX, e.clientY]; Stage.touch(...px(e)) });
@@ -162,6 +166,9 @@ function answer(fresh) {
   fitPanel = panel; if (rest.length) Stage.ready(`${key}-khan-${w}`); if (now.fam) shown.then(() => me === token && now.fam && family(true));
 }
 if (!CSS.supports('height:100svh')) { const h = () => root.style.setProperty('--h', innerHeight + 'px'); h(); addEventListener('resize', h) } // مرورگرهای قدیمی اندروید و آیفون: بلندی واقعی، نه با نوار آدرس
+/* قفل مثل اپلیکیشن: چپ و راست و بزرگ‌نمایی را touch-action در style.css بسته؛ سافاریِ آیفون از لبه‌ی گوشی صفحه را ورق می‌زند و دو انگشتی بزرگ می‌کند، این‌جا بسته می‌شود */
+if (/iP(hone|ad|od)/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) { const stop = e => { if (e.cancelable) e.preventDefault() }, hard = {passive: false};
+  addEventListener('gesturestart', stop, hard); addEventListener('touchstart', e => { const x = e.touches[0].clientX; if (e.touches.length > 1 || (x < 20 || x > innerWidth - 20) && !e.target.closest('button,a,input,label')) stop(e) }, hard) }
 addEventListener('scroll', () => { root.classList.toggle('deep', scrollY > 60); Stage.sleep(root.dataset.step === 'answer' && scrollY > innerHeight * .96) }, {passive: true});
 
 /* عکسِ فرستادنی: عطر، امضا و اسم، اندازه‌ی استوری */
