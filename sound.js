@@ -22,8 +22,17 @@ const Sound = (() => {
       const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f * m; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a * v, t + .006); g.gain.exponentialRampToValueAtTime(1e-5, t + d); o.connect(g).connect(out); o.start(t); o.stop(t + d + .05);
     });
   }
+  /* پیس: هوای تیز که در یک‌پنجم ثانیه می‌زند و آرام می‌خوابد، با یک تقِ خیلی ریز دکمه */
+  let hiss; function pis(v = 1) {
+    if (!on) return; wake(); if (!ac) return; const t = ac.currentTime + .01, n = ac.sampleRate;
+    if (!hiss) { hiss = ac.createBuffer(1, n * .7, n); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1 }
+    [['bandpass', 6800, .7, .060, .20], ['highpass', 9500, .5, .022, .34], ['bandpass', 2100, .8, .014, .12]].forEach(([type, f, q, a, d]) => {
+      const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = hiss; b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f, t); b.frequency.exponentialRampToValueAtTime(f * .72, t + .5);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a * v, t + .018); g.gain.setValueAtTime(a * v, t + .15); g.gain.setTargetAtTime(0, t + .15, d / 3); s.connect(b).connect(g).connect(out); s.start(t); s.stop(t + .69);
+    });
+  }
   btn.addEventListener('click', () => { on = !on; try { localStorage.setItem('atr-sound', on ? 'on' : 'off') } catch {} paint(); if (on) wake(); else ac?.suspend() });
   addEventListener('click', e => { if (!btn.contains(e.target)) wake() }, true);
   document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend(); else if (on) ac.resume().catch(() => {}) });
-  paint(); return {ting, wake, get state() { return ac?.state }, get song() { return !!song }};
+  paint(); return {ting, pis, wake, get state() { return ac?.state }, get song() { return !!song }};
 })();

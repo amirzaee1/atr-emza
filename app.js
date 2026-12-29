@@ -102,7 +102,7 @@ function sign() {
     if (!whose) { who.classList.remove('need'); void who.offsetWidth; who.classList.add('need'); return }
     if (busy) return; busy = true; const me = token; Sound.ting(3); $('.scene').classList.add('gone'); nap(240).then(() => { if (me === token) go({ans: now.ans, who: whose, name: nm.value.trim(), latin: la.value.trim()}) });
   });
-  Stage.ready('khali-' + world(), ...['w', 'm'].flatMap(w => ['edp', 'gard'].map(d => `${match(w, now.ans)[0][0]}-${d}-${world()}`)));
+  Stage.ready('khali-' + world(), ...['w', 'm'].flatMap(w => ['edp', 'gard', 'pis'].map(d => `${match(w, now.ans)[0][0]}-${d}-${world()}`)), 'bokhar');
   if (old.name) paint();
 }
 
@@ -127,9 +127,9 @@ function answer(fresh) {
     <h2>اگه اسپلش و اسپری دوست داری</h2><ul class="set">${item(also, extra[0])}</ul>
     <div class="acts"><button type="button" class="main send">عکس امضات رو بفرست</button><button type="button" class="quiet" id="again">دوباره امتحان کن</button></div>
     <p class="small">بوی هر عطر روی پوست هر کسی کمی فرق می‌کنه. این تست برای انتخاب بوئه، نه آزمون روان‌شناسی. مام رو روی پوست زخمی یا ملتهب نزن. محصول‌ها از روی بسته‌ی واقعی خودشون سه‌بعدی ساخته شدن و عکس صحنه‌ها کار هوش مصنوعیه.</p></section>`;
-  const cv = $('.pen'), sc = $('.answer'), panel = () => Stage.panel($('.panel').offsetTop + 4);
+  let sprayed = false; const cv = $('.pen'), sc = $('.answer'), panel = () => Stage.panel($('.panel').offsetTop + 4);
   panel(); const shown = Stage.show(shot(key), {at: [.5, .6], up: fresh});
-  if (fresh) nap(1900).then(() => me === token && write(cv, text, who, {ms: 2400})).then(ok => { if (ok) Sound.ting(5, .8) }); else write(cv, text, who, {ms: 0});
+  if (fresh) nap(1900).then(() => me === token && write(cv, text, who, {ms: 2400})).then(ok => { if (ok && !sprayed) Sound.ting(5, .8) }); else write(cv, text, who, {ms: 0});
   /* خانواده: مام، اسپلش و اسپریِ همین عطر از بالا می‌آیند؛ روی هر کدام بزند، اسم و کاربردش می‌آید */
   const h1 = $('.name h1'), best = $('.best'), more = $('.more-of'), first0 = [h1.innerHTML, best.innerHTML], tag = $('.more-of span').textContent; let wait = 0;
   const say = d => { const own = !d || d === 'edp'; h1.innerHTML = own ? first0[0] : KIND[d].fa; best.innerHTML = own ? first0[1] : `${s.fa}، ${KIND[d].size}. ${KIND[d].use}`;
@@ -140,9 +140,12 @@ function answer(fresh) {
   more.addEventListener('click', () => { const on = !sc.classList.contains('fam'); Sound.ting(on ? 1 : 0, .7); if (!on && history.state?.fam && !window.claude) return history.back(); now = {...now, fam: on || undefined}; if (on) try { history.pushState(now, '') } catch {} family(on) });
   $('.kin').addEventListener('click', e => { const b = e.target.closest('button'); if (b) choose(b.dataset.d) });
   /* بو: روی شیشه که بزند، بوی اول و وسط و آخر در مه نوشته می‌شود */
-  const air = $('.air'), tip = $('.kicker'); let calmDown = 0, tried = false; const hush = () => { clearTimeout(calmDown); air.classList.remove('on'); Stage.breath(false) };
-  const smell = () => { if (air.classList.contains('on')) return hush(); if (!Stage.breath(true)) return; tried = true; Sound.ting(2, .8); air.style.top = ($('.panel').offsetTop + 58) / 2 + 'px'; void air.offsetWidth; air.classList.add('on'); calmDown = setTimeout(hush, 7600) };
+  const air = $('.air'), tip = $('.kicker'); let calmDown = 0, tried = false, soon = false; const hush = () => { clearTimeout(calmDown); air.classList.remove('on'); Stage.breath(false) };
+  const smell = () => { if (air.classList.contains('on')) return hush(); if (soon) return; if (Stage.spray(() => { soon = false; if (me === token && !now.fam) { Sound.pis(); rising() } })) { soon = tried = true; setTimeout(() => soon = false, 1500) } else if (!Stage.lid) { if (!tried) Sound.ting(2, .8); rising() } };
+  const rising = () => { if (!Stage.breath(true)) return; tried = true; air.style.top = ($('.panel').offsetTop + 58) / 2 + 'px'; void air.offsetWidth; air.classList.add('on'); calmDown = setTimeout(hush, 7600) };
   if (!calm && Stage.gl) nap(fresh ? 7000 : 3200).then(async () => { if (me !== token || tried || now.fam) return; tip.classList.add('swap'); await nap(420); if (me === token) { tip.textContent = 'روی شیشه بزن، بوش بلند می‌شه'; tip.classList.remove('swap') } });
+  // یک ثانیه بعد از این که شیشه ایستاد، خودش یک بار می‌زند
+  if (fresh && !calm) shown.then(async () => { for (let i = 0; i < 10 && !sprayed; i++) { await nap(i ? 400 : 3000); if (me !== token || tried || now.fam || scrollY > 60) return; sprayed = Stage.spray(() => me === token && Sound.pis()) } });
   const poke = (x, y) => { const d = Stage.hit(x, y); if (!d) return; if (now.fam) choose(d); else smell() };
   // شیشه زیر انگشت می‌چرخد؛ رها که شد آرام برمی‌گردد
   let from = null, turning = false; const drop = () => { if (turning) Stage.turn(null); from = null; turning = false; sc.classList.remove('held') };
