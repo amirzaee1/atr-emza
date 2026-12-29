@@ -2,9 +2,9 @@
 @font-face{font-family:EmzaM;src:url(fonts/EmzaM.woff) format('woff');font-display:block}
 @font-face{font-family:EmzaW;src:url(fonts/EmzaW.woff) format('woff');font-display:block}
 /* رنگ‌های نکسا؛ شب و صبح */
-:root{--g:#101F27;--g0:#101F2700;--ink:#F2F6F7;--soft:#B5C4CB;--acc:#B4E3CE;--line:#F2F6F72b;--pill:#B4E3CE;--on:#101F27;--glass:#F2F6F71f;--w:min(100vw,430px);--h:100vh;--x:clamp(20px,calc(var(--w)*.074),30px);--ease:cubic-bezier(.22,.8,.24,1);color-scheme:dark}
+:root{--g:#101F27;--g0:#101F2700;--ink:#F2F6F7;--soft:#B5C4CB;--acc:#B4E3CE;--line:#F2F6F72b;--pill:#B4E3CE;--on:#101F27;--glass:#F2F6F71f;--w:100vw;--h:100vh;--l:100vh;--x:clamp(20px,calc(var(--w)*.074),30px);--ease:cubic-bezier(.22,.8,.24,1);color-scheme:dark}
 :root[data-world=sobh]{--g:#F2F6F7;--g0:#F2F6F700;--ink:#101F27;--soft:#3A5561;--acc:#467566;--line:#101F2726;--pill:#101F27;--on:#F2F6F7;--glass:#ffffff70;color-scheme:light}
-@supports(height:100svh){:root{--h:100svh}}
+@supports(height:100svh){:root{--h:100svh;--l:100lvh}}
 *{box-sizing:border-box;margin:0;min-width:0;-webkit-tap-highlight-color:transparent}
 html{background:var(--g);transition:background .8s;touch-action:pan-y;-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
 body{font:400 17px/1.8 Vazirmatn,Tahoma,sans-serif;color:var(--ink);width:var(--w);margin-inline:auto;overflow-x:clip;position:relative;touch-action:pan-y}
@@ -13,9 +13,10 @@ button,input,a{font:inherit;color:inherit}button{background:none;border:0;paddin
 .unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 
-#stage{position:fixed;top:0;left:calc(50vw - var(--w)/2);width:var(--w);height:var(--h);overflow:hidden;background:var(--g)}
-#stage canvas{position:absolute;top:0;left:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .7s}#stage.live canvas{opacity:1}#stage img{display:none}
-#stage.plain canvas{display:none}#stage.plain img{display:block;position:absolute;max-width:none;opacity:0;transition:opacity .6s}#stage.plain img.on{opacity:1}
+#stage{position:fixed;top:0;left:calc(50vw - var(--w)/2);width:var(--w);height:var(--h);background:var(--g)}
+#stage canvas{position:absolute;top:0;left:0;width:100%;height:var(--l);display:block;opacity:0;transition:opacity .7s}#stage.live canvas{opacity:1}#stage img{display:none}
+#stage::after{content:'';position:absolute;top:var(--h);left:0;right:0;height:calc(var(--l) - var(--h));background:color-mix(in srgb,var(--g) 90%,transparent)}[data-step=start] #stage::after{opacity:0}
+#stage.plain{overflow:hidden}#stage.plain canvas{display:none}#stage.plain img{display:block;position:absolute;max-width:none;opacity:0;transition:opacity .6s}#stage.plain img.on{opacity:1}
 
 .bar{position:fixed;z-index:5;top:0;left:calc(50vw - var(--w)/2);width:var(--w);padding:calc(env(safe-area-inset-top) + 8px) 10px 0;display:flex;align-items:center;gap:8px;pointer-events:none}
 .round{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;flex:none;pointer-events:auto;transition:opacity .4s,visibility .4s}
@@ -89,6 +90,9 @@ h1,h2.big{font-weight:200;font-size:clamp(31px,min(calc(var(--w)*.104),5.4vh),42
 .noscript{padding:40vh 30px}
 
 dialog{width:min(92vw,380px);max-height:94vh;border:0;border-radius:30px;padding:16px;margin:auto;background:var(--g);color:var(--ink);text-align:center}dialog::backdrop{background:#0a1419d9}dialog img{display:block;width:auto;max-width:100%;max-height:62vh;margin:auto;border-radius:18px;-webkit-touch-callout:default}dialog p{font-size:16px;margin:12px 0}
-@media(min-width:431px){:root{--w:clamp(320px,calc(var(--h)*.4615),430px)}html{background:color-mix(in srgb,var(--g) 92%,#000)}}
+/* گوشی، هر چقدر پهن، تمام صفحه؛ فقط تبلت و کامپیوتر قابِ شکل گوشی می‌گیرند */
+@media(min-width:600px){:root{--w:clamp(320px,calc(var(--h)*.4615),600px)}html{background:color-mix(in srgb,var(--g) 92%,#000)}}
+/* گوشیِ خوابیده: همان قاب گوشی، با اسکرول */
+@media(max-height:480px) and (orientation:landscape){:root{--h:600px;--l:600px}#stage,.bar{position:absolute;left:0}}
 @media(max-height:620px){.best{font-size:15px}.answer .pen{height:92px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important}}

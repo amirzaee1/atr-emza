@@ -155,6 +155,7 @@ function answer(fresh) {
   const seen = new IntersectionObserver(E => E.forEach(e => { if (e.isIntersecting) { e.target.style.backgroundImage = `url(img/m/${e.target.dataset.bg}.webp)`; seen.unobserve(e.target) } }), {rootMargin: '300px'}); $$('[data-bg]').forEach(n => seen.observe(n));
   fitPanel = panel; if (rest.length) Stage.ready(`${key}-khan-${w}`); if (now.fam) shown.then(() => me === token && now.fam && family(true));
 }
+if (!CSS.supports('height:100svh')) { const h = () => root.style.setProperty('--h', innerHeight + 'px'); h(); addEventListener('resize', h) } // مرورگرهای قدیمی اندروید و آیفون: بلندی واقعی، نه با نوار آدرس
 addEventListener('scroll', () => { root.classList.toggle('deep', scrollY > 60); Stage.sleep(root.dataset.step === 'answer' && scrollY > innerHeight * .96) }, {passive: true});
 
 /* عکسِ فرستادنی: عطر، امضا و اسم، اندازه‌ی استوری */

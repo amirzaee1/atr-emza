@@ -34,7 +34,7 @@ const Stage = (() => {
 
   /* ---- قاب هر عکس: عکس سؤال‌ها کل صفحه را می‌پوشاند، محصول نتیجه پایش روی خط panel می‌ایستد، شیشه‌ی اول زیر آن ---- */
   const LIFT = {khonak: .10, paeez: .08, choob: .05, gol: .03, bahar: .02, tabestan: .02};
-  let W = 0, H = 0, panel = 0;
+  let W = 0, H = 0, ext = 1, panel = 0; // ext: بوم از صفحه‌ی دیدنی چند برابر بلندتر است (پشت نوار مرورگر)
   const FOOT = .607, bottle = n => /^\w+-edp-/.test(n) && SHAPE[n.split('-')[0]];
   const kind = n => n.startsWith('saf-') ? 'start' : n.includes('-') ? 'item' : 'photo';
   function frame(n, iw, ih) {
@@ -48,7 +48,7 @@ const Stage = (() => {
     return [(W - h / a) * (n.startsWith('harir_shab') ? .3 : .5), n.startsWith('harir') ? (H - h) / 2 : H - h - (LIFT[n] || 0) * H, h / a, h];
   }
 
-  const VS = 'attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0,1);}';
+  const VS = 'attribute vec2 a;varying vec2 v;uniform float ext;void main(){v=vec2(a.x*.5+.5,(.5-a.y*.5)*ext);gl_Position=vec4(a,0,1);}';
   const FS = `precision highp float;varying vec2 v;uniform sampler2D A,B,E,G,M,S;uniform vec4 ra,rb;uniform vec3 tint,veil;uniform vec2 o;uniform float asp,t,k,ring,split,base,soft,roll,up,lamp,dim,high,gy,ga,fam,fq,fx,fd;uniform vec2 cell2;uniform vec3 fog;uniform vec4 it[4];uniform vec3 rip[8];
     const float F=.607;
     vec2 mir(vec2 u){return 1.-abs(1.-mod(u,2.));}
@@ -97,7 +97,7 @@ const Stage = (() => {
     const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(x); return x };
     const P = gl.createProgram(); gl.attachShader(P, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(P, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(P); if (!gl.getProgramParameter(P, gl.LINK_STATUS)) throw gl.getProgramInfoLog(P); gl.useProgram(P);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const a = gl.getAttribLocation(P, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-    for (const n of ['A', 'B', 'E', 'G', 'M', 'ra', 'rb', 'roll', 'up', 'lamp', 'dim', 'high', 'gy', 'ga', 'S', 'fam', 'fq', 'fx', 'fd', 'cell2', 'it', 'fog', 'tint', 'o', 'asp', 't', 'k', 'ring', 'split', 'base', 'soft', 'veil', 'rip']) U[n] = gl.getUniformLocation(P, n);
+    for (const n of ['A', 'B', 'E', 'G', 'M', 'ra', 'rb', 'roll', 'up', 'lamp', 'dim', 'high', 'gy', 'ga', 'S', 'fam', 'fq', 'fx', 'fd', 'cell2', 'it', 'fog', 'tint', 'o', 'asp', 't', 'k', 'ring', 'split', 'base', 'soft', 'veil', 'rip', 'ext']) U[n] = gl.getUniformLocation(P, n);
     const tex = () => { const x = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, x); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([16, 31, 39, 255])); for (const [q, z] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, q, z); return x };
     texA = tex(); texB = tex(); snap = tex(); gl.activeTexture(gl.TEXTURE2); texE = tex(); gl.activeTexture(gl.TEXTURE3); texG = tex(); gl.activeTexture(gl.TEXTURE4); texM = tex(); gl.activeTexture(gl.TEXTURE5); texS = tex(); ['A', 'B', 'E', 'G', 'M', 'S'].forEach((n, i) => gl.uniform1i(U[n], i));
     cv.addEventListener('webglcontextlost', e => { e.preventDefault(); gl = null; box.classList.add('plain'); if (pair) start(cut); else if (now) plain(now.name) });
@@ -105,7 +105,7 @@ const Stage = (() => {
   try { boot() } catch (e) { console.warn('stage', e); gl = null }
   if (!gl) box.classList.add('plain');
 
-  function fit() { W = box.clientWidth; H = box.clientHeight; const r = Math.min(2, devicePixelRatio || 1), w = Math.round(W * r), h = Math.round(H * r); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h } if (!gl) { if (pair) split(cut); else if (now) plain(now.name) } else wake() }
+  function fit() { W = box.clientWidth; H = box.clientHeight; ext = Math.max(1, cv.clientHeight / H || 1); const r = Math.min(2, devicePixelRatio || 1), w = Math.round(W * r), h = Math.round(H * ext * r); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h } if (!gl) { if (pair) split(cut); else if (now) plain(now.name) } else wake() }
   const put = (tex, unit, pic) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, tex); if (pic) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, pic) };
   const size = p => p.videoWidth ? [p.videoWidth, p.videoHeight] : [p.width, p.height];
   const rect = s => { const [x, y, w, h] = frame(s.name, ...size(s.pic)); return [x / W, y / H, w / W, h / H] };
@@ -132,7 +132,7 @@ const Stage = (() => {
     gl.viewport(0, 0, cv.width, cv.height);
     if (now) {
       const v = now.pic; if (v.videoWidth) { if (v.readyState > 1) try { put(texB, 1, v) } catch { now.pic = now.back || v } busy = true }
-      const B = rect(now); gl.uniform4fv(U.rb, B); gl.uniform4fv(U.ra, pair ? rect(pair) : [0, 1, 1, -1]);
+      const B = rect(now); gl.uniform4fv(U.rb, B); gl.uniform4fv(U.ra, pair ? rect(pair) : [0, ext, 1, -ext]); gl.uniform1f(U.ext, ext);
       gl.uniform1f(U.base, kind(now.name) === 'photo' || calm.matches ? 9 : B[1] + B[3] * .61); if (kind(now.name) !== 'photo' && !calm.matches) busy = true;
     }
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, pair ? texA : snap); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, texB); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, texE); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, texG);
