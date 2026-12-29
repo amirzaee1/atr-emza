@@ -54,6 +54,8 @@ const Q = [
   {id:'word',   q:['دوست داری بگن','چه آدمیه؟'], a:{pure:{p:'sade', t:'ساده و تمیز', warm:-.5}, kind:{p:'mehraboon', t:'گرم و مهربون', warm:.5, sweet:1}, free:{p:'raha', t:'آزاد و رها', warm:-1, sweet:-.5}, secret:{p:'marmooz', t:'مرموز', warm:1, sweet:-1}}},
 ];
 const BOTTLES = Object.keys(S).filter(k => S[k].id), fits = (s, who) => !who || s.for === who || s.for === 'u';
+// دو سمتِ صفحه‌ی اول هیچ‌وقت یک عطر نمی‌دهند (حرف امیر): لاکچری از شش عطری که نفیس برای شب و مراسم خاص نوشته، کلاسیک از شش عطر هرروزه
+const same = (s, look) => s.sit.includes('night') === (look.at === 'night');
 /* امتیاز هر بو؛ با جواب‌های نیمه‌کاره هم کار می‌کند تا صف شیشه‌ها وسط راه روشن و خاموش شود */
 function match(who, ans, keys = BOTTLES) {
   return keys.filter(k => fits(S[k], who)).map(k => {
@@ -62,8 +64,8 @@ function match(who, ans, keys = BOTTLES) {
       const q = Q[i], t = q.a[a];
       if ('warm' in t) p -= Math.abs(s.warm - t.warm);
       if ('sweet' in t) p -= Math.abs(s.sweet - t.sweet);
-      if (t.fam) p += 1.4 * (s.fam[t.fam]?.[0] || 0); // جواب مستقیم «چه بویی»، سنگین‌ترین سؤال
-      if (t.at && s.sit.includes(t.at)) p += .4;
+      if (t.fam) p += 2.2 * (s.fam[t.fam]?.[0] || 0); // جواب مستقیم «چه بویی»، سنگین‌ترین سؤال
+      if (t.at && same(s, t)) p += 99;
       if (q.id === 'season' && s.sea.includes(a)) p += .8; // فصل، جا و شخصیتی که خود نفیس برایش نوشته
       if (q.id === 'when' && s.sit.includes(a)) p += .8;
       if (s.me.includes(a)) p += 1;
@@ -74,10 +76,11 @@ function match(who, ans, keys = BOTTLES) {
 const shelf = key => Object.keys(KIND).filter(k => S[key].buy[k]), line = key => Object.keys(KIND).filter(k => k === 'edp' && S[key].id || S[key].buy[k] || S[key].out?.[k]); // shelf: موجودها، line: هر چه نشان می‌دهیم؛ عطر همیشه اول
 // فقط دلیلی که نفیس خودش نوشته و با جواب آدم جور است
 function reasons(key, ans) {
-  const s = S[key], [, season, smell, enter, when, word] = ans.map((a, i) => Q[i].a[a]), f = s.fam[smell.fam], me = [[ans[3], enter], [ans[5], word]].filter(([a]) => s.me.includes(a)).map(([, o]) => `«${o.t}»`), out = [];
+  const s = S[key], [look, season, smell, enter, when, word] = ans.map((a, i) => Q[i].a[a]), f = s.fam[smell.fam], me = [[ans[3], enter], [ans[5], word]].filter(([a]) => s.me.includes(a)).map(([, o]) => `«${o.t}»`), out = [];
   if (f) out.push(`گفتی «${smell.t}»؛ توی ${s.fa} ${f[1]} هست.`);
   if (me.length) out.push(`گفتی ${me.join(' و ')}؛ نفیس ${s.fa} رو برای همچین آدمی نوشته: ${s.soul}.`);
   if (s.sit.includes(ans[4])) out.push(`گفتی «${when.t}»؛ ${s.fa} مال همون‌جاست: ${s.place}.`);
+  else if (same(s, look)) out.push(`گفتی «${look.t}»؛ نفیس ${s.fa} رو برای ${s.place} نوشته.`);
   if (s.sea.includes(ans[1])) out.push(`گفتی «${season.t}»؛ فصل ${s.fa} هم ${s.sea.map(k => Q[1].a[k].t).join(' و ')}ه.`);
   return out.length ? out : [`بین عطرهای لاو تایم، ${s.fa} به جواب‌هات نزدیک‌تره.`];
 }

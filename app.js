@@ -6,7 +6,7 @@ const EN = {skailer: 'Skailer', dream: 'Dream', glorify: 'Glorify', hira: 'Hira'
 const INK = {shab: {glow: '#B4E3CE66'}, sobh: {ink: ['#101F27', '#20414d', '#467566']}};
 let now = {ans: []}, busy = false, token = 0, fitPanel = null, family = null; // token: هر صفحه‌ی تازه، کارهای نیمه‌تمام صفحه‌ی قبل را باطل می‌کند
 /* صف دوازده عطر بالای صفحه: هر جواب، شیشه‌های دورتر را زیر آب می‌برد */
-const row = document.querySelector('.steps'), LEFT = [12, 9, 7, 5, 4, 3];
+const row = document.querySelector('.steps'), LEFT = [12, 6, 5, 4, 3, 3];
 row.innerHTML = Object.entries(SHAPE).map(([k, b]) => `<svg data-k="${k}" viewBox="0 0 ${b.w} 100" style="flex:${b.w}"><path d="${b.d}"/></svg>`).join('');
 const near = ans => { const on = new Set(match('', ans).slice(0, LEFT[ans.length] || 3).map(o => o[0])); row.childNodes.forEach(b => b.classList.toggle('on', on.has(b.dataset.k))) };
 const world = () => now.ans[0] === 'classic' ? 'sobh' : 'shab', pic = p => (world() === 'sobh' ? 's_' : '') + p;
