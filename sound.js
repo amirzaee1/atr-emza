@@ -1,16 +1,17 @@
 'use strict';
-/* صدا: یک آهنگ خیلی آرام که با اولین لمس شروع می‌شود، و یک «تینگ» بلور برای هر انتخاب. */
+/* صدا: یک آهنگ آرام که با اولین لمس شروع می‌شود (فایلش از قبل آمده)، و یک «تینگ» بلور برای هر انتخاب. */
 const Sound = (() => {
   const btn = document.getElementById('mute'), LOOP = 48, HEAD = .5; // آهنگ در فایل کمی بیشتر از یک دور است تا سر حلقه درز نداشته باشد
-  let ac, out, song, on = true; try { on = localStorage.getItem('atr-sound') !== 'off' } catch {}
+  let ac, out, song, tune, on = true; try { on = localStorage.getItem('atr-sound') !== 'off' } catch {}
   const paint = () => btn.setAttribute('aria-pressed', on);
+  const bring = () => tune ||= fetch('sound/aram.mp3').then(r => { if (!r.ok) throw r.status; return r.arrayBuffer() });
   function wake() {
     if (!on) return; const C = self.AudioContext || self.webkitAudioContext; if (!C) return;
-    if (!ac) {
-      ac = new C(); out = ac.createGain(); out.gain.value = 1; out.connect(ac.destination);
-      fetch('sound/aram.mp3').then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no))).then(b => {
-        song = ac.createBufferSource(); song.buffer = b; song.loop = true; song.loopStart = HEAD; song.loopEnd = HEAD + LOOP; const g = ac.createGain(); g.gain.value = 0; g.gain.linearRampToValueAtTime(1, ac.currentTime + 4); song.connect(g).connect(out); song.start(0, HEAD);
-      }).catch(() => {});
+    if (!ac) { try { navigator.audioSession.type = 'playback' } catch {} /* آیفون وقتی روی بی‌صداست این صدا را می‌بندد، ولی صدای فیلم را نه */ ac = new C(); out = ac.createGain(); out.gain.value = 1.8; out.connect(ac.destination) }
+    if (!song) { song = true;
+      bring().then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no))).then(b => {
+        song = ac.createBufferSource(); song.buffer = b; song.loop = true; song.loopStart = HEAD; song.loopEnd = HEAD + LOOP; const g = ac.createGain(); g.gain.value = 0; g.gain.linearRampToValueAtTime(1.6, ac.currentTime + 1.5); song.connect(g).connect(out); song.start(0, HEAD);
+      }).catch(() => { song = tune = null });
     }
     if (ac.state !== 'running') ac.resume().catch(() => {});
   }
@@ -34,5 +35,6 @@ const Sound = (() => {
   btn.addEventListener('click', () => { on = !on; try { localStorage.setItem('atr-sound', on ? 'on' : 'off') } catch {} paint(); if (on) wake(); else ac?.suspend() });
   addEventListener('click', e => { if (!btn.contains(e.target)) wake() }, true);
   document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend(); else if (on) ac.resume().catch(() => {}) });
-  paint(); return {ting, pis, wake, get state() { return ac?.state }, get song() { return !!song }};
+  if (document.readyState === 'complete') on && bring().catch(() => {}); else addEventListener('load', () => { on && bring().catch(() => { tune = null }) });
+  paint(); return {ting, pis, wake, get state() { return ac?.state }, get song() { return !!song?.buffer }};
 })();
